@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graded Spanish Reading</title>
+
+<!-- =========================
+     DESIGN SYSTEM
+========================= -->
+<style>
+:root {
+    /* Colors */
+    --bg-app: #eef1f5;
+    --bg-panel: #ffffff;
+    --bg-secondary: #f7f9fb;
+
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+
+    --accent: #243a5e;
+    --accent-soft: #e3e9f3;
+
+    --border-light: #d1d5db;
+    --border-soft: #e5e7eb;
+
+    /* Typography */
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-reading: Georgia, "Times New Roman", serif;
+
+    /* Layout */
+    --header-height: 56px;
+    --sidebar-width: 280px;
+}
+</style>
+
+<!-- =========================
+     BASE RESET
+========================= -->
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    overflow: hidden;
+}
+</style>
+
+<!-- =========================
+     HEADER
+========================= -->
+<style>
+.header {
+    height: var(--header-height);
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 16px;
+}
+
+.header-title {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+}
+
+.menu-button {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--text-primary);
+}
+</style>
+
+<!-- =========================
+     SIDEBAR
+========================= -->
+<style>
+.sidebar {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: var(--sidebar-width);
+    height: calc(100% - var(--header-height));
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-soft);
+    padding: 16px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 20;
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.sidebar-section {
+    margin-bottom: 24px;
+}
+
+.sidebar-section h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.sidebar button {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.sidebar button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.sidebar button:hover {
+    background: var(--accent-soft);
+}
+</style>
+
+<!-- =========================
+     MAIN LAYOUT
+========================= -->
+<style>
+.app {
+    margin-top: var(--header-height);
+    height: calc(100% - var(--header-height));
+    display: flex;
+    flex-direction: column;
+}
+
+.reading-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.pane {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--bg-panel);
+}
+
+.pane.translation {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-soft);
+}
+</style>
+
+<!-- =========================
+     CONTENT ELEMENTS
+========================= -->
+<style>
+.pane-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.pane-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+}
+
+.controls button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    margin-left: 10px;
+}
+
+.paragraph-card {
+    background: white;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    font-family: var(--font-reading);
+    font-size: 18px;
+    line-height: 1.75;
+}
+
+.translation .paragraph-card {
+    background: #fafafa;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <button class="menu-button" onclick="UI.toggleSidebar()">☰</button>
+    <div class="header-title">Graded Spanish Reading</div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+        <h3>Levels</h3>
+        <button onclick="App.loadLevel('absolute')" id="btn-absolute">Absolute Beginner</button>
+        <button onclick="App.loadLevel('beginner')" id="btn-beginner">Beginner</button>
+        <button onclick="App.loadLevel('intermediate')" id="btn-intermediate">Intermediate</button>
+    </div>
+
+    <div class="sidebar-section">
+        <h3>Language</h3>
+        <button class="active">Spanish</button>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app">
+
+    <div class="reading-area">
+
+        <!-- SPANISH -->
+        <div class="pane" id="spanishPane">
+            <div class="pane-header">
+                <div class="pane-title">Spanish</div>
+                <div class="controls">
+                    <button onclick="Speech.speakAll('es')">🔊</button>
+                </div>
+            </div>
+            <div id="spanishContent"></div>
+        </div>
+
+        <!-- ENGLISH -->
+        <div class="pane translation" id="englishPane">
+            <div class="pane-header">
+                <div class="pane-title">English</div>
+                <div class="controls">
+                    <button onclick="Speech.speakAll('en')">🔊</button>
+                </div>
+            </div>
+            <div id="englishContent"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- =========================
+     APPLICATION LOGIC
+========================= -->
+<script>
+/* =========================
+   DATA
+========================= */
+const DATA = {
+    absolute: {
+        es: [
+            "Hola. Me llamo Andrés. Vivo en Madrid. Trabajo en una oficina pequeña. Todas las mañanas camino al trabajo.",
+            "Mi día empieza temprano. Me levanto a las seis. Tomo café en casa y salgo sin prisa.",
+            "Por la tarde vuelvo a casa. A veces leo un libro. A veces escucho música tranquila."
+        ],
+        en: [
+            "Hello. My name is Andrés. I live in Madrid. I work in a small office. Every morning I walk to work.",
+            "My day starts early. I wake up at six. I have coffee at home and leave without rushing.",
+            "In the afternoon I return home. Sometimes I read a book. Sometimes I listen to calm music."
+        ]
+    },
+    beginner: {
+        es: [
+            "Después del trabajo, suelo descansar un poco. No me gusta salir todos los días.",
+            "Los fines de semana camino por el barrio. La ciudad es ruidosa, pero algunos lugares son tranquilos."
+        ],
+        en: [
+            "After work, I usually rest for a while. I don’t like going out every day.",
+            "On weekends I walk around the neighbourhood. The city is noisy, but some places are quiet."
+        ]
+    },
+    intermediate: {
+        es: [
+            "Con el paso de los años, la ciudad ha cambiado lentamente, aunque ciertas costumbres permanecen.",
+            "A veces recuerdo cómo era mi vida antes y pienso en lo que he aprendido con el tiempo."
+        ],
+        en: [
+            "Over the years, the city has changed slowly, although certain habits remain.",
+            "Sometimes I remember what my life was like before and think about what I have learned over time."
+        ]
+    }
+};
+
+/* =========================
+   STATE
+========================= */
+const State = {
+    currentLevel: "absolute"
+};
+
+/* =========================
+   UI
+========================= */
+const UI = {
+    toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    },
+
+    setActiveButton(level) {
+        document.querySelectorAll(".sidebar button").forEach(b => b.classList.remove("active"));
+        document.getElementById(`btn-${level}`).classList.add("active");
+    },
+
+    render(level) {
+        const s = document.getElementById("spanishContent");
+        const e = document.getElementById("englishContent");
+
+        s.innerHTML = "";
+        e.innerHTML = "";
+
+        DATA[level].es.forEach(p => {
+            s.innerHTML += `<div class="paragraph-card">${p}</div>`;
+        });
+
+        DATA[level].en.forEach(p => {
+            e.innerHTML += `<div class="paragraph-card">${p}</div>`;
+        });
+    }
+};
+
+/* =========================
+   SPEECH
+========================= */
+const Speech = {
+    speakAll(lang) {
+        const text = DATA[State.currentLevel][lang].join(" ");
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === "es" ? "es-ES" : "en-US";
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+    }
+};
+
+/* =========================
+   APP
+========================= */
+const App = {
+    loadLevel(level) {
+        State.currentLevel = level;
+        UI.setActiveButton(level);
+        UI.render(level);
+        UI.toggleSidebar();
+    }
+};
+
+/* INIT */
+App.loadLevel("absolute");
+</script>
+
+</body>
+</html>
